@@ -1,6 +1,8 @@
+import type { Grade, ScoreSummary, Student } from "@/types/student";
+
 export const PASS_SCORE = 50;
 
-const gradeTable = [
+const gradeTable: readonly { min: number; grade: Grade }[] = [
   { min: 80, grade: "4" },
   { min: 75, grade: "3.5" },
   { min: 70, grade: "3" },
@@ -11,9 +13,10 @@ const gradeTable = [
   { min: 0, grade: "0" },
 ];
 
-export const getGrade = (score) => gradeTable.find((row) => score >= row.min).grade;
+export const getGrade = (score: number): Grade =>
+  gradeTable.find((row) => score >= row.min)?.grade ?? "0";
 
-export function summarize(list) {
+export function summarize(list: Student[]): ScoreSummary {
   const count = list.length;
   if (count === 0) {
     return { count: 0, average: 0, max: 0, passed: 0 };

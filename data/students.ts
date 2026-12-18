@@ -1,4 +1,6 @@
-export const students = [
+import type { Student } from "@/types/student";
+
+export const students: Student[] = [
   { id: 1, name: "สมชาย ใจดี", score: 85 },
   { id: 2, name: "สมหญิง รักเรียน", score: 92 },
   { id: 3, name: "สมศักดิ์ ตั้งใจ", score: 47 },

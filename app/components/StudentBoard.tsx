@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { getGrade, summarize, PASS_SCORE } from "@/lib/grades";
+import type { SortBy, Student } from "@/types/student";
+import StatCard from "./StatCard";
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export default function StudentBoard() {
-  const [students, setStudents] = useState([]);
+  const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState("score");
+  const [sortBy, setSortBy] = useState<SortBy>("score");
   const [name, setName] = useState("");
   const [score, setScore] = useState("");
 
@@ -23,16 +25,16 @@ export default function StudentBoard() {
       if (!response.ok) {
         throw new Error(`โหลดข้อมูลไม่สำเร็จ (สถานะ ${response.status})`);
       }
-      const data = await response.json();
+      const data: Student[] = await response.json();
       setStudents(data);
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ");
     } finally {
       setLoading(false);
     }
   }
 
-  function handleAdd(event) {
+  function handleAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedName = name.trim();
     const value = Number(score);
@@ -42,14 +44,14 @@ export default function StudentBoard() {
       return;
     }
 
-    const newStudent = { id: Date.now(), name: trimmedName, score: value };
+    const newStudent: Student = { id: Date.now(), name: trimmedName, score: value };
     setStudents([...students, newStudent]);
     setName("");
     setScore("");
     setError("");
   }
 
-  function handleDelete(id) {
+  function handleDelete(id: number) {
     setStudents(students.filter((s) => s.id !== id));
   }
 
@@ -59,7 +61,7 @@ export default function StudentBoard() {
     .sort((a, b) => (sortBy === "score" ? b.score - a.score : a.name.localeCompare(b.name, "th")));
   const { count, average, max, passed } = summarize(visible);
 
-  let listContent;
+  let listContent: ReactNode;
   if (loading && students.length === 0) {
     listContent = <p className="rounded-xl bg-white p-8 text-center text-slate-500 shadow">⏳ กำลังโหลดข้อมูล...</p>;
   } else if (students.length === 0) {
@@ -119,7 +121,7 @@ export default function StudentBoard() {
         />
         <select
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
+          onChange={(e) => setSortBy(e.target.value as SortBy)}
           aria-label="เรียงลำดับ"
           className="rounded-lg border border-slate-300 px-3 py-2"
         >
@@ -135,22 +137,10 @@ export default function StudentBoard() {
       )}
 
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded-xl bg-white p-4 shadow">
-          <dt className="text-sm text-slate-500">จำนวนที่แสดง</dt>
-          <dd className="text-2xl font-bold">{count} คน</dd>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow">
-          <dt className="text-sm text-slate-500">คะแนนเฉลี่ย</dt>
-          <dd className="text-2xl font-bold">{average.toFixed(1)}</dd>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow">
-          <dt className="text-sm text-slate-500">คะแนนสูงสุด</dt>
-          <dd className="text-2xl font-bold">{max}</dd>
-        </div>
-        <div className="rounded-xl bg-white p-4 shadow">
-          <dt className="text-sm text-slate-500">ผ่านเกณฑ์ {PASS_SCORE}</dt>
-          <dd className="text-2xl font-bold text-green-600">{passed} คน</dd>
-        </div>
+        <StatCard label="จำนวนที่แสดง" value={`${count} คน`} />
+        <StatCard label="คะแนนเฉลี่ย" value={average.toFixed(1)} />
+        <StatCard label="คะแนนสูงสุด" value={max} />
+        <StatCard label={`ผ่านเกณฑ์ ${PASS_SCORE}`} value={`${passed} คน`} highlight />
       </dl>
 
       {listContent}
