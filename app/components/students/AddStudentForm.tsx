@@ -3,18 +3,21 @@
 import { useState, type FormEvent } from "react";
 
 interface AddStudentFormProps {
-  // คืนค่า true เมื่อเพิ่มสำเร็จ ฟอร์มจะล้างช่องกรอกเฉพาะกรณีนี้
-  onAdd: (name: string, score: number) => boolean;
+  // คืน Promise ที่ได้ true เมื่อ API บันทึกสำเร็จ ฟอร์มจะล้างช่องกรอกเฉพาะกรณีนี้
+  onAdd: (name: string, score: number) => Promise<boolean>;
 }
 
 export default function AddStudentForm({ onAdd }: AddStudentFormProps) {
   // State ของช่องกรอกอยู่ในฟอร์มเอง เพราะไม่มีคอมโพเนนต์อื่นต้องใช้
   const [name, setName] = useState("");
   const [score, setScore] = useState("");
+  const [saving, setSaving] = useState(false); // ระหว่างรอ API ปิดปุ่มไว้ กันกดซ้ำ
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const ok = onAdd(name.trim(), score === "" ? Number.NaN : Number(score));
+    setSaving(true);
+    const ok = await onAdd(name.trim(), score === "" ? Number.NaN : Number(score));
+    setSaving(false);
     if (ok) {
       setName("");
       setScore("");
@@ -38,8 +41,12 @@ export default function AddStudentForm({ onAdd }: AddStudentFormProps) {
         aria-label="คะแนน"
         className="rounded-lg border border-slate-300 px-3 py-2 sm:w-32"
       />
-      <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-700">
-        + เพิ่มนักศึกษา
+      <button
+        type="submit"
+        disabled={saving}
+        className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
+      >
+        {saving ? "กำลังบันทึก..." : "+ เพิ่มนักศึกษา"}
       </button>
     </form>
   );

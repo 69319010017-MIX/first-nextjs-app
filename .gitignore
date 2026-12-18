@@ -39,3 +39,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# ไฟล์ตัวอย่างค่าตั้งค่า (ไม่มีความลับ) ให้ Commit ได้
+!.env.example
