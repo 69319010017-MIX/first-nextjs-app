@@ -36,6 +36,9 @@ export default function Navbar() {
           <li>
             <Link href="/students" className="hover:text-blue-300">ระบบคะแนน</Link>
           </li>
+          <li>
+            <Link href="/progress" className="hover:text-blue-300">ความก้าวหน้า</Link>
+          </li>
           <li className="relative">
             <button
               type="button"
@@ -108,6 +111,9 @@ export default function Navbar() {
           </li>
           <li>
             <Link href="/students" onClick={closeMenus} className="block rounded px-3 py-2 hover:bg-slate-800">ระบบคะแนน</Link>
+          </li>
+          <li>
+            <Link href="/progress" onClick={closeMenus} className="block rounded px-3 py-2 hover:bg-slate-800">ความก้าวหน้า</Link>
           </li>
           <li>
             <button
