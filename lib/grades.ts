@@ -16,18 +16,17 @@ const gradeTable: readonly { min: number; grade: Grade }[] = [
 export const getGrade = (score: number): Grade =>
   gradeTable.find((row) => score >= row.min)?.grade ?? "0";
 
-export function summarize(list: Student[]): ScoreSummary {
+// passScore มีค่าเริ่มต้น = PASS_SCORE จึงเรียกแบบเดิม summarize(list) ได้เหมือนหน่วยที่ 4
+export function summarize(list: Student[], passScore: number = PASS_SCORE): ScoreSummary {
   const count = list.length;
   if (count === 0) {
     return { count: 0, average: 0, max: 0, passed: 0 };
   }
-
   const total = list.reduce((sum, s) => sum + s.score, 0);
-
   return {
     count,
     average: total / count,
     max: Math.max(...list.map((s) => s.score)),
-    passed: list.filter((s) => s.score >= PASS_SCORE).length,
+    passed: list.filter((s) => s.score >= passScore).length,
   };
 }

@@ -1,0 +1,32 @@
+import { getGrade } from "@/lib/grades";
+import type { Student } from "@/types/student";
+import { usePassScore } from "./PassScoreContext";
+
+interface StudentRowProps {
+  student: Student;
+  onDelete: (id: number) => void; // Callback Prop: แจ้งแม่ว่า "ผู้ใช้ต้องการลบ" แต่ไม่ลบเอง
+}
+
+export default function StudentRow({ student, onDelete }: StudentRowProps) {
+  const { passScore } = usePassScore();
+  const passed = student.score >= passScore;
+  const badgeColor = passed ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700";
+
+  return (
+    <li className="flex items-center justify-between gap-3 p-4">
+      <span className="font-medium">{student.name}</span>
+      <span className="flex items-center gap-3">
+        <span className="text-slate-600">{student.score} คะแนน</span>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${badgeColor}`}>เกรด {getGrade(student.score)}</span>
+        <button
+          type="button"
+          onClick={() => onDelete(student.id)}
+          aria-label={`ลบ ${student.name}`}
+          className="rounded px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+        >
+          ✕
+        </button>
+      </span>
+    </li>
+  );
+}
